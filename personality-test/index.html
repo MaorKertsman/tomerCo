@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A psychology-inspired personality assessment based on the Big Five (OCEAN) model">
+    <title>Personality Assessment</title>
+
+    <!--
+    ARCHITECTURE DECISION: Frontend-only implementation
+    ===================================================
+    This application runs entirely in the browser with no backend required.
+
+    Benefits:
+    1. Privacy: All data stays on user's device, nothing transmitted
+    2. Simplicity: Just open the HTML file - no server setup
+    3. Portability: Works offline, can be shared as single folder
+    4. Transparency: All code is visible and auditable
+
+    Trade-offs:
+    - No persistence (results lost on refresh)
+    - No population comparison data
+    - No collaborative features
+
+    For production use, consider adding a backend for data persistence
+    and real population-normed percentiles.
+    -->
+
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Google Fonts - Inter for clean, readable text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- ==============================================
+             INTRO SCREEN
+             First screen users see. Explains what the test
+             is and sets expectations.
+             ============================================== -->
+        <div id="intro-screen" class="screen active">
+            <div class="intro-content">
+                <h1>Personality Assessment</h1>
+                <p class="subtitle">Explore your personality tendencies through the lens of the Big Five model</p>
+
+                <div class="intro-info">
+                    <h2>What to Expect</h2>
+                    <ul>
+                        <li><strong>25 questions</strong> about your typical behaviors and preferences</li>
+                        <li><strong>5-10 minutes</strong> to complete at a comfortable pace</li>
+                        <li><strong>5 personality dimensions</strong> measured: Openness, Conscientiousness, Extraversion, Agreeableness, and Emotional Stability</li>
+                        <li><strong>Detailed results</strong> with strengths and potential growth areas for each trait</li>
+                    </ul>
+
+                    <h2>Guidelines</h2>
+                    <ul>
+                        <li>Answer based on how you <em>typically</em> behave, not how you wish to behave</li>
+                        <li>There are no right or wrong answers</li>
+                        <li>Go with your first instinct rather than overthinking</li>
+                        <li>Answer honestly for the most accurate results</li>
+                    </ul>
+
+                    <p class="intro-note">
+                        Note: This assessment is for self-reflection and educational purposes only.
+                        It is not a clinical diagnostic tool and should not be used for medical,
+                        employment, or legal decisions.
+                    </p>
+                </div>
+
+                <button id="start-btn" class="btn btn-primary btn-large">
+                    Begin Assessment
+                </button>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             QUESTIONS SCREEN
+             Displays questions in paginated format with
+             progress tracking.
+             ============================================== -->
+        <div id="questions-screen" class="screen hidden">
+            <!-- Progress bar (sticky at top) -->
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <p id="progress-text" class="progress-text">0 of 25 questions answered</p>
+            </div>
+
+            <!-- Questions container (dynamically populated) -->
+            <div id="questions-container">
+                <!-- Questions are rendered here by JavaScript -->
+            </div>
+
+            <!-- Navigation buttons -->
+            <div class="navigation">
+                <div class="nav-left">
+                    <button id="prev-btn" class="btn btn-secondary" style="visibility: hidden;">
+                        &larr; Previous
+                    </button>
+                </div>
+                <div class="nav-right">
+                    <button id="next-btn" class="btn btn-primary">
+                        Next &rarr;
+                    </button>
+                    <button id="submit-btn" class="btn btn-primary" style="display: none;">
+                        Submit Assessment
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             PROCESSING SCREEN
+             Brief interstitial while results are computed.
+             Provides feedback that something is happening.
+             ============================================== -->
+        <div id="processing-screen" class="screen hidden">
+            <div class="processing-content">
+                <div class="spinner"></div>
+                <p>Analyzing your responses...</p>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             RESULTS SCREEN
+             Displays computed personality profile with
+             both user-friendly summary and raw data views.
+             ============================================== -->
+        <div id="results-screen" class="screen hidden">
+            <!-- Summary header -->
+            <div id="results-summary" class="results-header">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <!-- View toggle -->
+            <div class="view-toggle">
+                <button id="toggle-data-view" class="btn btn-secondary">
+                    Show Data View
+                </button>
+            </div>
+
+            <!-- User-friendly summary view -->
+            <div id="summary-view">
+                <div id="trait-cards">
+                    <!-- Trait cards populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Technical data view (hidden by default) -->
+            <div id="data-view" class="hidden">
+                <h3>Score Data</h3>
+                <div id="data-table">
+                    <!-- Data table populated by JavaScript -->
+                </div>
+
+                <h3>JSON Output</h3>
+                <div id="data-json">
+                    <!-- JSON view populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Disclaimer -->
+            <div id="disclaimer">
+                <!-- Disclaimer text populated by JavaScript -->
+            </div>
+
+            <!-- Action buttons -->
+            <div class="results-actions">
+                <button id="restart-btn" class="btn btn-secondary">
+                    Take Assessment Again
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!--
+    SCRIPT LOADING ORDER
+    ====================
+    Scripts are loaded in dependency order:
+    1. questions.js - Data definitions (no dependencies)
+    2. scoring.js - Scoring logic (no dependencies)
+    3. results.js - Result generation (no dependencies)
+    4. app.js - Main controller (depends on all above)
+
+    All scripts are loaded synchronously at the end of body
+    to ensure DOM is available and proper load order.
+    -->
+    <script src="questions.js"></script>
+    <script src="scoring.js"></script>
+    <script src="results.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
